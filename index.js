@@ -56,7 +56,7 @@ const DB = {
   users: [
     {
       _id: nanoid(),
-      username: "admin",
+      username: "111",
       password: hashing(adminPassword),
     },
   ],
@@ -100,6 +100,23 @@ app.post("/login", bodyParser.urlencoded({ extended: false }), async (req, res) 
   const sessionId = await createSession(user._id);
   res.cookie("sessionId", sessionId, { httpOnly: true }).redirect("/");
   // console.log(hash.update(adminPassword).digest('hex'));
+});
+
+app.post("/signup", bodyParser.urlencoded({ extended: false }), async (req, res) => {
+  const { username, password } = req.body;
+  const user = await findUserByUsername(username);
+  const userInfo = {
+    _id: nanoid(),
+    username: username,
+    password: hashing(password),
+  };
+  if (user) {
+    return res.redirect("/?authError=true");
+  } else {
+    DB.users.push(userInfo);
+  }
+  const sessionId = await createSession(userInfo.id);
+  res.cookie("sessionId", sessionId, { httpOnly: true }).redirect("/");
 });
 
 app.get("/logout", auth(), async (req, res) => {
